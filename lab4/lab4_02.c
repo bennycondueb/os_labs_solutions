@@ -65,6 +65,11 @@ binary coding = sizeof(int) bytes,
 In addition, in the first case of ASCII coding, it would also be necessary to count “additional” characters, 
 such as the \n character of end of line.
 
+
+Benny's CONSIDERATIONS: 
+to make this properly work, one needs to have a binary file, which should be 
+created using C or other mechanisms. I used the file provided by the Professor 
+in the link above (!!), named here "inputFile"
 */
 
 #include <stdio.h>
@@ -79,29 +84,59 @@ int main( int argc, char *argv[]) {
         return 1;
     }
 
-    int fdesc = open(argv[1], O_RDWR);
-    int number = 0, tot_nums = 0;
-    size_t advance = 0;
+    int fd = open(argv[1], O_RDWR);
+    int left_number = 0, right_number = 0, read_ret = 0;
+    size_t num_elements = 12;
+    pid_t child;
 
-    if (fdesc == -1) {
+    if (fd == -1) {
         fprintf(stderr, "TROUBLE\n");
         return 1;
     }
 
-    if (read(fdesc, &tot_nums, sizeof(int)) == -1) {
-        fprintf(stderr, "TROUBLE\n");
-        return 1;
+    // First Part: we output the binary file to see it
+    for (size_t i = 0; i < num_elements; i++) {
+        read(fd, &left_number, sizeof(int));
+        fprintf(stdout, "%2d ", left_number);
+    }
+    fprintf(stdout, "\n");
+
+    // Second part: we sort the file in ascending order
+    for (size_t j = 0; j < num_elements; j++) {
+        for (size_t i = 0; i < num_elements - 1; i++) {
+            child = fork();
+            // we want a child to sort the vector
+            if (! child) {
+                // we want to be precise, and always put the 
+                // file reading offset at the right position
+                lseek(fd, i * sizeof(int), SEEK_SET);
+                read_ret = read(fd, &left_number, sizeof(int));
+
+                if (read_ret == -1) { fprintf(stderr, "TROUBLE\n"); return 1; }
+                read_ret = read(fd, &right_number, sizeof(int));
+                if (read_ret == -1) { fprintf(stderr, "TROUBLE\n"); return 1; }
+
+                // obviously, to sort in descending order, 
+                // just change the sign here
+                if (left_number > right_number) {
+                    lseek(fd, i * sizeof(int), SEEK_SET);
+                    write(fd, &right_number, sizeof(int));
+                    write(fd, &left_number, sizeof(int));
+                }
+                return 0;
+            }
+            // no zombies :D 
+            wait( (int *) 0);
+        }
     }
 
-    fprintf(stdout, "%d \n", tot_nums);
+    // Last Part: we output the binary file to see it
+    lseek(fd, 0, SEEK_SET);
+    for (size_t i = 0; i < num_elements; i++) {
+        read(fd, &left_number, sizeof(int));
+        fprintf(stdout, "%2d ", left_number);
+    }
+    fprintf(stdout, "\n");
 
-    //for (size_t i = 0; i < tot_nums; i++) {
-    //    advance = read(fdesc, &number, sizeof(int));
-    //    fprintf(stdout, "%d \n", number);
-    //}
-
-
-
-
-    close(fdesc);
+    close(fd);
 } 
