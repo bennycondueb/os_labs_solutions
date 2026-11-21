@@ -1,0 +1,68 @@
+Exercise Text taken from: https://www.skenz.it/os/lab05
+
+Execute the following operation with the find command:
+
+Q: Print the list of the files in the tree with root / that have extension “.exe”, 
+dimension greater than 1024 bytes, and that they are executable.
+
+A: 
+find / -executable -size +1024c -regextype "egrep" -regex ".*\.exe" 2>/dev/null
+
+E: 
+-executable are only executables
+-size +1024c files bigger than 1024 bytes
+2>/dev/null prints stderr into /dev/null so no errors appear on screen
+
+
+Q: Print the path of all the files with extension “.c”, and with a dimension of 100 bytes.
+
+A:
+find ~ -size 100c -regextype "egrep" -regex ".*\.c" 2>/dev/null
+
+Q: Print all the files of your user, of regular type, 
+that contain in the name at least one a and at least one A in an undefined order 
+(i.e., a…A or A…a). Of these files print the last 3 lines.
+
+A:
+find ~ -type f -user $USER \( -name "*a*A*" -o -name "*A*a*" \) -exec tail -n 3 {} + 2>/dev/null
+
+E: 
+what we put in \( \) is to have a logical expression, and we put an or 
+
+Q: Print all the files of your user from the level of depth 3 to the level of depth 5, 
+with a dimension of at least 250 bytes, and with the name of exactly 4 characters. 
+Of these files count the number of characters. 
+Repeat the same operation counting the number of rows.
+
+A: 
+find ~ -mindepth 3 -maxdepth 5 -type f -user $USER -size +249c -name "????" -exec wc -m {} + 
+
+find ~ -mindepth 3 -maxdepth 5 -type f -user $USER -size +249c -name "????" -exec wc -l {} + 
+
+
+Q: Print all the files in the system with an extension of 3 characters, 
+with the name beginning with an A and with 3 consecutive z. 
+Of these files create a compressed version (see the manual, man, of the command gzip).
+
+A:
+find / -type f -regextype "egrep" -regex ".*/A[^/]*zzz[^/]*\.[^/]{3}" -print -exec gzip -k {} + 2>/dev/null
+
+Q: Print the content of all the directories, starting from the root of the file system, 
+and with name bin.
+
+A:
+find / -type d -name "bin" -exec ls -lh {} + 2>/dev/null
+
+Q: Find all the files with the extension .c of the other users (excluding your user!), 
+and belonging to your group.
+
+group_id=$(id -gn); find / -type f -name "*.c" -group $group_id ! -user $USER 2>/dev/null
+
+E: 
+we need to get group name dynamically, we save it into a variable, 
+then we execute, the ! lets us negate the choice of user
+
+Q: Modify the permissions of all your files in the first level of the sub-tree 
+of the root of the file system, so that all users other than the owner have no permission.
+
+find / -mindepth 1 -maxdepth 1 -type f -user $USER -exec chmod go-rwx {} +

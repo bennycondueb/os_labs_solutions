@@ -1,0 +1,62 @@
+Exercise text taken from: https://www.skenz.it/os/lab05
+
+Giving a file of name lab05e04in.txt containing the list of the students enrolled 
+in the course “Algorithms and programming” of the academic year 2012-2013 
+(source: website of Politecnico di Torino, servizi per gli studenti, iscritti ai corsi, 
+with some small modifications).
+
+Using the known filters (commands sort, grep, etc.) and pipes print in the screen:
+
+Q: The list of the same data ordered by reverse id number 
+(attention to the position of the ids 89499 and 94799): 
+
+A: 
+sort lab5e04in.txt -k1 -r -n
+
+Q: The list of the same data ordered by surname
+
+A:
+sort lab5e04in.txt -k2 
+
+Q: The list of students who attended in 2011-2012.
+
+A:
+cat lab5e04in.txt | grep -E "$Frequentato nel 2011/2012"
+
+Q: The list of students in computer science (INF1T3) ordered by id number.
+
+A:
+cat lab5e04in.txt | grep -E ".*INF1T3.*" | sort -n -k1 
+
+Q: The list of students with an id that terminates with 2 or with 4, and ordered by surname.
+ 
+A:
+cat lab5e04in.txt | sort -k2 | grep -E "^[0-9]*[2,4] .*"
+
+Q: The list of TCL students (TLC1T3), that they still have to attend 
+(i.e., row with string “Da frequentare”), sorted in descending order by id number.
+
+A:
+cat lab5e04in.txt | sort -r -n -k1 | grep ".*TLC1T3.*" | grep ".*Da frequentare.*"
+ 
+Q: The list of students which name contains two A letters separated by any two characters.
+
+A:
+grep -E "^[^ ]+ [^ ]+ [^ ]*A..A" lab5e04in.txt
+ 
+Q: The list of students which name contains two A letters separated by any two characters, 
+but with the “A” characters that do not start or end the name itself.
+
+A:
+grep -E "^[^ ]+ [^ ]+ [^A ]+A[^ ]{2}A[^A ]+( |$)" lab5e04in.txt
+ 
+Q: Take only the id numbers from the file, eliminate all the digit equal to 0, 
+substitute all the digit equal to 8 with 1, sort the resulting list and eliminate all the duplicates.
+Perform all the operation of the previous point (point 9), but print only duplicate lines, 
+counting them.
+
+A:
+cut lab5e04in.txt -d " " -f 1 | tr -d 0 | tr 8 1 | sort -n > in.txt; uniq in.txt
+
+A: 
+cut lab5e04in.txt -d " " -f 1 | tr -d 0 | tr 8 1 | sort -n > in.txt; uniq -d -c in.txt
