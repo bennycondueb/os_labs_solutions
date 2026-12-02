@@ -1,0 +1,15 @@
+../lab6/lab06e01recursive.c:4:void binary(int *, int, int);
+../lab6/lab06e01recursive.c:30:void
+../lab6/lab6_01.c:19:void binary(int *, int, int);
+../lab6/lab6_02.c:76:void malloc_handler(void *);
+../lab6/lab6_02.c:77:void* thread_routine(void *);
+../lab6/lab6_02.c:167:// simple helper to avoid these lines over and over
+../lab6/lab6_02.c:168:void malloc_handler(void *arg) {
+../lab6/lab6_02.c:176:void* thread_routine(void * arguments){
+../lab6/lab6_03.c:57:void bubble_sort(int *, size_t );
+../lab6/lab6_03.c:58:void malloc_handler(void *);
+../lab6/lab6_03.c:59:void* thread_routine(void *);
+../lab6/lab6_03.c:156:// simple helper to avoid these lines over and over
+../lab6/lab6_03.c:157:void malloc_handler(void *arg) {
+../lab6/lab6_03.c:165:void* thread_routine(void * arguments){
+../lab6/lab6_03.c:203:void bubble_sort(int *vector, size_t dimension){
